@@ -1944,18 +1944,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String skill_action_type_desc_46_1(String arg1, String arg2) {
-    return '对$arg1造成最大HP $arg2 伤害';
+  String skill_action_type_desc_46_1(String arg1, String arg2, String arg3) {
+    return '对$arg1造成最大 HP $arg2 的$arg3伤害';
   }
 
   @override
-  String skill_action_type_desc_46_2(String arg1, String arg2) {
-    return '对$arg1造成剩余HP $arg2 伤害';
+  String skill_action_type_desc_46_2(String arg1, String arg2, String arg3) {
+    return '对$arg1造成剩余 HP $arg2 的$arg3伤害';
   }
 
   @override
-  String skill_action_type_desc_46_3(String arg1, String arg2) {
-    return '对$arg1造成初始最大HP $arg2 伤害';
+  String skill_action_type_desc_46_3(String arg1, String arg2, String arg3) {
+    return '对$arg1造成初始最大 HP $arg2 的$arg3伤害';
   }
 
   @override
@@ -2523,4 +2523,225 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attr_tp => 'TP';
+
+  @override
+  String get unit_role_filter => '职能';
+
+  @override
+  String get unique_equip_sp_filter => '专1SP';
+
+  @override
+  String get skill_type_119 => '异常强制命中';
+
+  @override
+  String get skill_type_134 => '追击';
+
+  @override
+  String get skill_type_135 => '技能伤害';
+
+  @override
+  String get skill_type_112 => '异常持续时间';
+
+  @override
+  String get skill_ailment_puppet => '傀儡';
+
+  @override
+  String get skill_ailment_ub_silence => '连结爆发沉默';
+
+  @override
+  String skill_ailment_duration_ratio(String arg1, String arg2, String arg3) {
+    return '使$arg1受到的『$arg2』持续时间变为原来的 $arg3';
+  }
+
+  @override
+  String skill_ailment_duration_seconds(
+    String arg1,
+    String arg2,
+    String arg3,
+    String arg4,
+  ) {
+    return '使$arg1受到的『$arg2』持续时间$arg3 $arg4 秒';
+  }
+
+  @override
+  String get skill_ailment_duration_shorter => '缩短';
+
+  @override
+  String get skill_ailment_duration_longer => '延长';
+
+  @override
+  String skill_move_to_target(String arg1) {
+    return '移动至$arg1';
+  }
+
+  @override
+  String skill_speed_overlay(
+    String arg1,
+    String arg2,
+    String arg3,
+    String arg4,
+  ) {
+    return '使$arg1的行动速度$arg2 $arg3，可与其他行动速度效果叠加$arg4';
+  }
+
+  @override
+  String skill_trigger_damage(String arg1) {
+    return '$arg1受到伤害时触发';
+  }
+
+  @override
+  String skill_trigger_hp_ratio(String arg1, String arg2) {
+    return '$arg1的 HP 降至 [$arg2%] 或以下时触发';
+  }
+
+  @override
+  String skill_trigger_critical_damage(String arg1) {
+    return '$arg1受到暴击伤害时触发';
+  }
+
+  @override
+  String get skill_trigger_battle_start => '战斗开始时触发';
+
+  @override
+  String skill_trigger_battle_time(String arg1) {
+    return '战斗剩余时间不足 [$arg1] 秒时触发';
+  }
+
+  @override
+  String skill_trigger_dot_damage(String arg1) {
+    return '$arg1受到持续伤害时触发';
+  }
+
+  @override
+  String skill_trigger_hp_loss(String arg1, String arg2) {
+    return '$arg1的 HP 减少 [$arg2] 时触发';
+  }
+
+  @override
+  String skill_trigger_enemy_hit(String arg1) {
+    return '$arg1受到敌人攻击时触发';
+  }
+
+  @override
+  String skill_trigger_dot_state(String arg1) {
+    return '$arg1进入持续伤害状态时触发';
+  }
+
+  @override
+  String skill_branch_remaining_time(String arg1, String arg2) {
+    return '战斗剩余时间 $arg1 [$arg2] 秒';
+  }
+
+  @override
+  String skill_branch_higher_stat(String arg1, String arg2, String arg3) {
+    return '$arg1中$arg3$arg2高于自身的角色';
+  }
+
+  @override
+  String get skill_branch_has => '有';
+
+  @override
+  String get skill_branch_lacks => '没有';
+
+  @override
+  String skill_branch_barrier_count(String arg1, String arg2, String arg3) {
+    return '$arg1的护盾数量 $arg2 [$arg3]';
+  }
+
+  @override
+  String skill_branch_barrier_type(String arg1, String arg2, String arg3) {
+    return '$arg1$arg3无效或吸收$arg2伤害的护盾';
+  }
+
+  @override
+  String skill_branch_debuff_count(String arg1, String arg2, String arg3) {
+    return '$arg1身上的减益种类数 $arg2 [$arg3]';
+  }
+
+  @override
+  String skill_branch_action(String arg1, int arg2) {
+    return '$arg1时，使用动作($arg2)';
+  }
+
+  @override
+  String skill_action_damage_limit(String arg1) {
+    return '，伤害上限 $arg1';
+  }
+
+  @override
+  String get skill_fixed_hp => '固定 HP';
+
+  @override
+  String get skill_fixed_tp => '固定 TP';
+
+  @override
+  String skill_tp_reduction_resistance(String arg1, String arg2, String arg3) {
+    return '使$arg1受到的 TP 降低效果变为原来的 $arg2$arg3';
+  }
+
+  @override
+  String skill_tp_reduction_cap(String arg1, String arg2, String arg3) {
+    return '使$arg1受到的 TP 降低量上限变为 $arg2$arg3';
+  }
+
+  @override
+  String skill_force_ailment_hit(String arg1, String arg2) {
+    return '使$arg1受到的『$arg2』强制命中';
+  }
+
+  @override
+  String skill_follow_up_damage(
+    String arg1,
+    String arg2,
+    String arg3,
+    String arg4,
+  ) {
+    return '使$arg1进入追击状态，普通攻击或技能命中后追加 $arg3 的$arg2伤害$arg4';
+  }
+
+  @override
+  String get skill_ub_damage => '连结爆发伤害';
+
+  @override
+  String skill_seal_consume_by_action(String arg1, int arg2) {
+    return '使$arg1消耗标记，层数由动作($arg2)决定';
+  }
+
+  @override
+  String skill_damage_up(String arg1, String arg2, String arg3, String arg4) {
+    return '使$arg1的$arg2增加 $arg3$arg4';
+  }
+
+  @override
+  String skill_dot_damage_up(
+    String arg1,
+    String arg2,
+    String arg3,
+    String arg4,
+    String arg5,
+  ) {
+    return '使$arg1受到的$arg2增加 $arg3$arg4$arg5';
+  }
+
+  @override
+  String get skill_dot_damage_generic => '持续伤害';
+
+  @override
+  String skill_dot_damage_up_limit(String arg1) {
+    return '，伤害提升上限 $arg1';
+  }
+
+  @override
+  String get skill_trigger_death => '死亡时触发';
+
+  @override
+  String get skill_trigger_stealth => '进入潜伏状态时触发';
+
+  @override
+  String get skill_trigger_break => '进入 BREAK 状态时触发';
+
+  @override
+  String skill_trigger_probability(String arg1) {
+    return '，触发概率 [$arg1%]';
+  }
 }

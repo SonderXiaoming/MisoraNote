@@ -3370,20 +3370,20 @@ abstract class AppLocalizations {
   /// No description provided for @skill_action_type_desc_46_1.
   ///
   /// In zh, this message translates to:
-  /// **'对{arg1}造成最大HP {arg2} 伤害'**
-  String skill_action_type_desc_46_1(String arg1, String arg2);
+  /// **'对{arg1}造成最大 HP {arg2} 的{arg3}伤害'**
+  String skill_action_type_desc_46_1(String arg1, String arg2, String arg3);
 
   /// No description provided for @skill_action_type_desc_46_2.
   ///
   /// In zh, this message translates to:
-  /// **'对{arg1}造成剩余HP {arg2} 伤害'**
-  String skill_action_type_desc_46_2(String arg1, String arg2);
+  /// **'对{arg1}造成剩余 HP {arg2} 的{arg3}伤害'**
+  String skill_action_type_desc_46_2(String arg1, String arg2, String arg3);
 
   /// No description provided for @skill_action_type_desc_46_3.
   ///
   /// In zh, this message translates to:
-  /// **'对{arg1}造成初始最大HP {arg2} 伤害'**
-  String skill_action_type_desc_46_3(String arg1, String arg2);
+  /// **'对{arg1}造成初始最大 HP {arg2} 的{arg3}伤害'**
+  String skill_action_type_desc_46_3(String arg1, String arg2, String arg3);
 
   /// No description provided for @skill_action_type_desc_47.
   ///
@@ -4160,6 +4160,315 @@ abstract class AppLocalizations {
   /// In zh, this message translates to:
   /// **'TP'**
   String get attr_tp;
+
+  /// No description provided for @unit_role_filter.
+  ///
+  /// In zh, this message translates to:
+  /// **'职能'**
+  String get unit_role_filter;
+
+  /// No description provided for @unique_equip_sp_filter.
+  ///
+  /// In zh, this message translates to:
+  /// **'专1SP'**
+  String get unique_equip_sp_filter;
+
+  /// No description provided for @skill_type_119.
+  ///
+  /// In zh, this message translates to:
+  /// **'异常强制命中'**
+  String get skill_type_119;
+
+  /// No description provided for @skill_type_134.
+  ///
+  /// In zh, this message translates to:
+  /// **'追击'**
+  String get skill_type_134;
+
+  /// No description provided for @skill_type_135.
+  ///
+  /// In zh, this message translates to:
+  /// **'技能伤害'**
+  String get skill_type_135;
+
+  /// No description provided for @skill_type_112.
+  ///
+  /// In zh, this message translates to:
+  /// **'异常持续时间'**
+  String get skill_type_112;
+
+  /// No description provided for @skill_ailment_puppet.
+  ///
+  /// In zh, this message translates to:
+  /// **'傀儡'**
+  String get skill_ailment_puppet;
+
+  /// No description provided for @skill_ailment_ub_silence.
+  ///
+  /// In zh, this message translates to:
+  /// **'连结爆发沉默'**
+  String get skill_ailment_ub_silence;
+
+  /// No description provided for @skill_ailment_duration_ratio.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}受到的『{arg2}』持续时间变为原来的 {arg3}'**
+  String skill_ailment_duration_ratio(String arg1, String arg2, String arg3);
+
+  /// No description provided for @skill_ailment_duration_seconds.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}受到的『{arg2}』持续时间{arg3} {arg4} 秒'**
+  String skill_ailment_duration_seconds(
+    String arg1,
+    String arg2,
+    String arg3,
+    String arg4,
+  );
+
+  /// No description provided for @skill_ailment_duration_shorter.
+  ///
+  /// In zh, this message translates to:
+  /// **'缩短'**
+  String get skill_ailment_duration_shorter;
+
+  /// No description provided for @skill_ailment_duration_longer.
+  ///
+  /// In zh, this message translates to:
+  /// **'延长'**
+  String get skill_ailment_duration_longer;
+
+  /// No description provided for @skill_move_to_target.
+  ///
+  /// In zh, this message translates to:
+  /// **'移动至{arg1}'**
+  String skill_move_to_target(String arg1);
+
+  /// No description provided for @skill_speed_overlay.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}的行动速度{arg2} {arg3}，可与其他行动速度效果叠加{arg4}'**
+  String skill_speed_overlay(
+    String arg1,
+    String arg2,
+    String arg3,
+    String arg4,
+  );
+
+  /// No description provided for @skill_trigger_damage.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}受到伤害时触发'**
+  String skill_trigger_damage(String arg1);
+
+  /// No description provided for @skill_trigger_hp_ratio.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}的 HP 降至 [{arg2}%] 或以下时触发'**
+  String skill_trigger_hp_ratio(String arg1, String arg2);
+
+  /// No description provided for @skill_trigger_critical_damage.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}受到暴击伤害时触发'**
+  String skill_trigger_critical_damage(String arg1);
+
+  /// No description provided for @skill_trigger_battle_start.
+  ///
+  /// In zh, this message translates to:
+  /// **'战斗开始时触发'**
+  String get skill_trigger_battle_start;
+
+  /// No description provided for @skill_trigger_battle_time.
+  ///
+  /// In zh, this message translates to:
+  /// **'战斗剩余时间不足 [{arg1}] 秒时触发'**
+  String skill_trigger_battle_time(String arg1);
+
+  /// No description provided for @skill_trigger_dot_damage.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}受到持续伤害时触发'**
+  String skill_trigger_dot_damage(String arg1);
+
+  /// No description provided for @skill_trigger_hp_loss.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}的 HP 减少 [{arg2}] 时触发'**
+  String skill_trigger_hp_loss(String arg1, String arg2);
+
+  /// No description provided for @skill_trigger_enemy_hit.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}受到敌人攻击时触发'**
+  String skill_trigger_enemy_hit(String arg1);
+
+  /// No description provided for @skill_trigger_dot_state.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}进入持续伤害状态时触发'**
+  String skill_trigger_dot_state(String arg1);
+
+  /// No description provided for @skill_branch_remaining_time.
+  ///
+  /// In zh, this message translates to:
+  /// **'战斗剩余时间 {arg1} [{arg2}] 秒'**
+  String skill_branch_remaining_time(String arg1, String arg2);
+
+  /// No description provided for @skill_branch_higher_stat.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}中{arg3}{arg2}高于自身的角色'**
+  String skill_branch_higher_stat(String arg1, String arg2, String arg3);
+
+  /// No description provided for @skill_branch_has.
+  ///
+  /// In zh, this message translates to:
+  /// **'有'**
+  String get skill_branch_has;
+
+  /// No description provided for @skill_branch_lacks.
+  ///
+  /// In zh, this message translates to:
+  /// **'没有'**
+  String get skill_branch_lacks;
+
+  /// No description provided for @skill_branch_barrier_count.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}的护盾数量 {arg2} [{arg3}]'**
+  String skill_branch_barrier_count(String arg1, String arg2, String arg3);
+
+  /// No description provided for @skill_branch_barrier_type.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}{arg3}无效或吸收{arg2}伤害的护盾'**
+  String skill_branch_barrier_type(String arg1, String arg2, String arg3);
+
+  /// No description provided for @skill_branch_debuff_count.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}身上的减益种类数 {arg2} [{arg3}]'**
+  String skill_branch_debuff_count(String arg1, String arg2, String arg3);
+
+  /// No description provided for @skill_branch_action.
+  ///
+  /// In zh, this message translates to:
+  /// **'{arg1}时，使用动作({arg2})'**
+  String skill_branch_action(String arg1, int arg2);
+
+  /// No description provided for @skill_action_damage_limit.
+  ///
+  /// In zh, this message translates to:
+  /// **'，伤害上限 {arg1}'**
+  String skill_action_damage_limit(String arg1);
+
+  /// No description provided for @skill_fixed_hp.
+  ///
+  /// In zh, this message translates to:
+  /// **'固定 HP'**
+  String get skill_fixed_hp;
+
+  /// No description provided for @skill_fixed_tp.
+  ///
+  /// In zh, this message translates to:
+  /// **'固定 TP'**
+  String get skill_fixed_tp;
+
+  /// No description provided for @skill_tp_reduction_resistance.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}受到的 TP 降低效果变为原来的 {arg2}{arg3}'**
+  String skill_tp_reduction_resistance(String arg1, String arg2, String arg3);
+
+  /// No description provided for @skill_tp_reduction_cap.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}受到的 TP 降低量上限变为 {arg2}{arg3}'**
+  String skill_tp_reduction_cap(String arg1, String arg2, String arg3);
+
+  /// No description provided for @skill_force_ailment_hit.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}受到的『{arg2}』强制命中'**
+  String skill_force_ailment_hit(String arg1, String arg2);
+
+  /// No description provided for @skill_follow_up_damage.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}进入追击状态，普通攻击或技能命中后追加 {arg3} 的{arg2}伤害{arg4}'**
+  String skill_follow_up_damage(
+    String arg1,
+    String arg2,
+    String arg3,
+    String arg4,
+  );
+
+  /// No description provided for @skill_ub_damage.
+  ///
+  /// In zh, this message translates to:
+  /// **'连结爆发伤害'**
+  String get skill_ub_damage;
+
+  /// No description provided for @skill_seal_consume_by_action.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}消耗标记，层数由动作({arg2})决定'**
+  String skill_seal_consume_by_action(String arg1, int arg2);
+
+  /// No description provided for @skill_damage_up.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}的{arg2}增加 {arg3}{arg4}'**
+  String skill_damage_up(String arg1, String arg2, String arg3, String arg4);
+
+  /// No description provided for @skill_dot_damage_up.
+  ///
+  /// In zh, this message translates to:
+  /// **'使{arg1}受到的{arg2}增加 {arg3}{arg4}{arg5}'**
+  String skill_dot_damage_up(
+    String arg1,
+    String arg2,
+    String arg3,
+    String arg4,
+    String arg5,
+  );
+
+  /// No description provided for @skill_dot_damage_generic.
+  ///
+  /// In zh, this message translates to:
+  /// **'持续伤害'**
+  String get skill_dot_damage_generic;
+
+  /// No description provided for @skill_dot_damage_up_limit.
+  ///
+  /// In zh, this message translates to:
+  /// **'，伤害提升上限 {arg1}'**
+  String skill_dot_damage_up_limit(String arg1);
+
+  /// No description provided for @skill_trigger_death.
+  ///
+  /// In zh, this message translates to:
+  /// **'死亡时触发'**
+  String get skill_trigger_death;
+
+  /// No description provided for @skill_trigger_stealth.
+  ///
+  /// In zh, this message translates to:
+  /// **'进入潜伏状态时触发'**
+  String get skill_trigger_stealth;
+
+  /// No description provided for @skill_trigger_break.
+  ///
+  /// In zh, this message translates to:
+  /// **'进入 BREAK 状态时触发'**
+  String get skill_trigger_break;
+
+  /// No description provided for @skill_trigger_probability.
+  ///
+  /// In zh, this message translates to:
+  /// **'，触发概率 [{arg1}%]'**
+  String skill_trigger_probability(String arg1);
 }
 
 class _AppLocalizationsDelegate

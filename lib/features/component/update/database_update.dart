@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:misora_note/core/di/di.dart';
@@ -18,24 +19,28 @@ bool hasDatabaseUpdate(String? currentVersion, String? latestVersion) {
 
 bool _databaseUpdateInProgress = false;
 
-Future<void> updateDatabase(
+Future<bool> updateDatabase(
   WidgetRef ref,
   BuildContext context,
   String? newVersion,
 ) async {
-  if (_databaseUpdateInProgress) return;
+  if (_databaseUpdateInProgress) return false;
   _databaseUpdateInProgress = true;
   final t = AppLocalizations.of(context)!;
+  final cancelToken = CancelToken();
   var connectionClosed = false;
   try {
     await ProgressDialog.show(
       context,
       title: t.database_updating,
-      task: (updateProgress) async {
+      onCancel: cancelToken.cancel,
+      task: (updateProgress, disableCancellation) async {
         // 等待 area 加载完成
         final area = await ref.read(databaseAreaProvider.future);
         final downloadedVersion = await updatePcrDatabase(
           area,
+          cancelToken: cancelToken,
+          onDownloadComplete: disableCancellation,
           beforeReplace: () async {
             await ref.read(dbProvider).close();
             connectionClosed = true;
@@ -70,7 +75,9 @@ Future<void> updateDatabase(
         context,
       ).showSnackBar(SnackBar(content: Text(t.database_update_success)));
     }
+    return true;
   } catch (e) {
+    if (e is DioException && CancelToken.isCancel(e)) return false;
     // installDatabaseFile has restored the old file if activation failed.
     if (connectionClosed) {
       ref.invalidate(dbProvider);
@@ -146,8 +153,12 @@ class DatabaseUpdateService extends ConsumerWidget {
               ? const SizedBox.shrink()
               : TextButton(
                   onPressed: () async {
-                    await updateDatabase(ref, context, newVersion);
-                    if (context.mounted) {
+                    final updated = await updateDatabase(
+                      ref,
+                      context,
+                      newVersion,
+                    );
+                    if (updated && context.mounted) {
                       Navigator.of(context).pop();
                     }
                   },

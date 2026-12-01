@@ -90,8 +90,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                     title: t.check_update,
                   );
                   if (!dialogContext.mounted || !mounted) return;
+                  final updated = await updateDatabase(
+                    ref,
+                    context,
+                    latestVersion,
+                  );
+                  if (!updated || !dialogContext.mounted || !mounted) return;
                   Navigator.of(dialogContext).pop();
-                  await updateDatabase(ref, context, latestVersion);
                   await init();
                 },
                 child: Text(t.download),
@@ -147,8 +152,13 @@ class _HomePageState extends ConsumerState<HomePage> {
                       title: t.check_update,
                     );
                     if (!dialogContext.mounted || !mounted) return;
+                    final updated = await updateDatabase(
+                      ref,
+                      context,
+                      latestVersion,
+                    );
+                    if (!updated || !dialogContext.mounted || !mounted) return;
                     Navigator.of(dialogContext).pop();
-                    await updateDatabase(ref, context, latestVersion);
                     await init();
                   },
                   child: Text(t.download),

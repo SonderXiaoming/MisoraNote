@@ -50,4 +50,6 @@ dist/*
 # Keep local exploratory tests private; retain release regression coverage.
 /test/*
 !/test/database_file_test.dart
+!/test/progress_dialog_test.dart
 !/test/release_version_test.py
+!/test/skill_info_test.dart

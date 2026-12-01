@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0
+
+- 对照驴笔记 v3.0.9（2026-11-21）补充异常状态强制命中、追击、连结爆发和技能增伤，以及护盾、减益、属性和剩余时间的条件分支。修正持续时间、伤害上限和 TP 降低的数值显示。 [技能更新记录](https://github.com/chilbi/KasumiNotes/releases/tag/v3.0.9)
+- 技能详情沿用 pcr-tool 的数值和动作编号样式，突出显示引用的动作及条件链。 [pcr-tool 技能格式](https://github.com/wthee/pcr-tool/tree/master-compose/app/src/main/java/cn/wthee/pcrtool/data/db/view/skilltype)
+- 角色检索新增职能和专1SP筛选，数据库下载阶段支持取消和重试。 [驴笔记发布记录](https://github.com/chilbi/KasumiNotes/releases)
+
 ## 1.3.1
 
 - 修复 Brotli 解压输出缓冲区复用导致数据库写入损坏、Android 更新时报 SQLite 错误的问题。

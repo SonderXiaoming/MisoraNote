@@ -293,6 +293,9 @@ enum SkillActionType {
   /// 111：
   triggerV2(111),
 
+  /// 112：异常状态持续时间变化
+  ailmentDuration(112),
+
   /// 114：特殊标记计数？
   sealCount(114),
 
@@ -301,6 +304,9 @@ enum SkillActionType {
 
   /// 116：执着状态
   persistent(116),
+
+  /// 119：异常状态强制命中
+  forceAilmentHit(119),
 
   /// 121：幻化状态
   magicChange(121),
@@ -327,7 +333,13 @@ enum SkillActionType {
   damageChange(132),
 
   /// 133：消耗标记
-  sealConsume(133);
+  sealConsume(133),
+
+  /// 134：追加伤害
+  followUpDamage(134),
+
+  /// 135：连结爆发或技能伤害提升
+  skillDamageUp(135);
 
   final int value;
   const SkillActionType(this.value);
@@ -532,12 +544,16 @@ enum SkillActionType {
         return t.skill_type_110;
       case SkillActionType.triggerV2:
         return t.skill_type_17;
+      case SkillActionType.ailmentDuration:
+        return t.skill_type_112;
       case SkillActionType.sealCount:
         return t.none;
       case SkillActionType.auraV2:
         return t.none;
       case SkillActionType.persistent:
         return t.skill_action_type_116;
+      case SkillActionType.forceAilmentHit:
+        return t.skill_type_119;
       case SkillActionType.magicChange:
         return t.skill_action_type_121;
       case SkillActionType.magicChangeReduceDamage:
@@ -556,6 +572,10 @@ enum SkillActionType {
         return t.skill_action_type_132;
       case SkillActionType.sealConsume:
         return t.skill_type_35_43_60_77;
+      case SkillActionType.followUpDamage:
+        return t.skill_type_134;
+      case SkillActionType.skillDamageUp:
+        return t.skill_type_135;
     }
   }
 

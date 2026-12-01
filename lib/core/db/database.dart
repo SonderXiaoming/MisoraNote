@@ -102,6 +102,8 @@ class AppDb extends _$AppDb {
   late List<int> r6Units; // 所有 6 星角色列表
   late List<int> unique1Units; // 所有专一1角色列表
   late List<int> unique2Units; // 所有专一2角色列表
+  Map<int, Set<int>> _unitsByRole = {};
+  Set<int> _unique1SpUnits = {};
   late (int, int) maxUniqueEquipLv; // 最大的专一，二等级
   late File dbFile;
   int unitNum = 0;
@@ -110,6 +112,10 @@ class AppDb extends _$AppDb {
   AppDb(String sqliteFile)
     : dbFile = File(sqliteFile),
       super(NativeDatabase(File(sqliteFile)));
+
+  bool get hasUnitRoles => _unitsByRole.isNotEmpty;
+
+  bool get hasUnique1SpUnits => _unique1SpUnits.isNotEmpty;
 
   Future<void> init() async {
     unitNum = (await getUnitsData()).length;
@@ -125,6 +131,51 @@ class AppDb extends _$AppDb {
     unique2Units = (await getallUniqueEquip(
       slot: 2,
     )).map((e) => e.unitId).toSet().toList();
+    final tables = await _databaseTables();
+    _unitsByRole = await _getUnitsByRole(tables);
+    _unique1SpUnits = await _getUnique1SpUnits(tables);
+  }
+
+  Future<Map<int, Set<int>>> _getUnitsByRole(Set<String> tables) async {
+    final table = unitRoleData;
+    final tableName = table.tableName;
+    if (!tables.contains(tableName) ||
+        !(await _tableColumns(
+          tableName,
+        )).containsAll({table.unitId.name, table.unitRoleId.name})) {
+      return {};
+    }
+    final query = selectOnly(table)
+      ..addColumns([table.unitId, table.unitRoleId]);
+    final roles = <int, Set<int>>{};
+    for (final row in await query.get()) {
+      final roleId = row.read(table.unitRoleId);
+      final unitId = row.read(table.unitId);
+      if (roleId != null &&
+          unitId != null &&
+          UnitRoleType.fromValue(roleId) != null) {
+        (roles[roleId] ??= {}).add(unitId);
+      }
+    }
+    return roles;
+  }
+
+  Future<Set<int>> _getUnique1SpUnits(Set<String> tables) async {
+    for (final table in ['ex_unique_equipment_1', 'ex_unique_equipment1']) {
+      if (!tables.contains(table) ||
+          !(await _tableColumns(table)).contains('equipment_id')) {
+        continue;
+      }
+      final rows = await customSelect('''
+        SELECT DISTINCT equip.unit_id
+        FROM unit_unique_equipment AS equip
+        JOIN $table AS special ON special.equipment_id = equip.equip_id
+        WHERE equip.equip_slot = 1
+      ''').get();
+      final units = rows.map((row) => row.read<int>('unit_id')).toSet();
+      if (units.isNotEmpty) return units;
+    }
+    return {};
   }
 
   Future<Set<String>> _tableColumns(String tableName) async {
@@ -843,8 +894,14 @@ class AppDb extends _$AppDb {
       if (searchData.hasUnique2 == true) {
         sql = sql..where(unitData.unitId.isIn(unique2Units));
       }
+      if (searchData.hasUnique1Sp) {
+        sql = sql..where(unitData.unitId.isIn(_unique1SpUnits));
+      }
       if (searchData.talent != null) {
         sql = sql..where(unitTalent.talentId.equals(searchData.talent!.value));
+      }
+      if (searchData.role case final role?) {
+        sql = sql..where(unitData.unitId.isIn(_unitsByRole[role.value] ?? {}));
       }
     }
     return sql.get().then(

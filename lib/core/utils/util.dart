@@ -78,11 +78,16 @@ Future<String?> checkDatabaseUpdate(Area area) async {
 Future<String> updatePcrDatabase(
   Area area, {
   void Function(int rec, int total)? onProgress,
+  CancelToken? cancelToken,
+  void Function()? onDownloadComplete,
   Future<void> Function()? beforeReplace,
   Future<void> Function()? afterReplace,
 }) async {
   final path = FilePath.db(area);
-  final response = await dio.get(FetchUrl.dbInfo(area));
+  final response = await dio.get(
+    FetchUrl.dbInfo(area),
+    cancelToken: cancelToken,
+  );
   if (response.statusCode != 200) {
     throw Exception('获取数据库下载信息失败: ${response.statusCode}');
   }
@@ -105,7 +110,11 @@ Future<String> updatePcrDatabase(
       path: brotliUrl == null ? stagedPath : compressedPath,
       allowCache: false,
       onProgress: onProgress,
+      cancelToken: cancelToken,
     );
+    final cancelError = cancelToken?.cancelError;
+    if (cancelError != null) throw cancelError;
+    onDownloadComplete?.call();
     if (brotliUrl != null) {
       await decompressDatabaseBrotli(compressedPath, stagedPath);
     }

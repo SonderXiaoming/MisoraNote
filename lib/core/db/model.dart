@@ -546,7 +546,9 @@ class UnitSearchData {
   bool? isR6;
   bool? hasUnique1;
   bool? hasUnique2;
+  bool hasUnique1Sp;
   Talent? talent;
+  UnitRoleType? role;
 
   UnitSearchData({
     this.unitId,
@@ -556,30 +558,37 @@ class UnitSearchData {
     this.isR6,
     this.hasUnique1,
     this.hasUnique2,
+    this.hasUnique1Sp = false,
     this.talent,
+    this.role,
   });
 
   void clear() {
     unitId = null;
     unitName = null;
+    clearFilters();
+  }
+
+  void clearFilters() {
     searchAreaWidth = null;
     atkType = null;
     isR6 = null;
     hasUnique1 = null;
     hasUnique2 = null;
+    hasUnique1Sp = false;
     talent = null;
+    role = null;
   }
 
-  bool isEmpty() {
-    return unitId == null &&
-        unitName == null &&
-        searchAreaWidth == null &&
-        atkType == null &&
-        isR6 == null &&
-        hasUnique1 == null &&
-        hasUnique2 == null &&
-        talent == null;
-  }
+  bool get hasFilters =>
+      searchAreaWidth != null ||
+      atkType != null ||
+      isR6 != null ||
+      hasUnique1 != null ||
+      hasUnique2 != null ||
+      hasUnique1Sp ||
+      talent != null ||
+      role != null;
 }
 
 class EnemyWeaknessInfo {

@@ -12,114 +12,127 @@ import 'package:misora_note/features/component/drop_drown.dart';
 
 class SearchFilters extends StatelessWidget {
   final UnitSearchData searchData;
-  final ValueChanged<UnitSearchData> onSearchDataChanged;
+  final bool hasUnitRoles;
+  final bool hasUnique1SpUnits;
+  final VoidCallback onChanged;
 
   const SearchFilters({
     super.key,
     required this.searchData,
-    required this.onSearchDataChanged,
+    required this.hasUnitRoles,
+    required this.hasUnique1SpUnits,
+    required this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
-    final textTheme = Theme.of(context).textTheme;
-    final textStyle = textTheme.bodyMedium;
-    return Row(
-      children: [
-        // 天赋过滤器
-        Expanded(
-          child: DropdownWithRadio<Talent>(
-            label: t.talent,
-            value: searchData.talent,
-            selectedValue: searchData.talent,
-            items: [
-              (null, t.talent),
-              ...Talent.values.map((type) => (type, type.getName(t))),
-            ],
-            itemStyleBuilder: (type) => type != null
-                ? textStyle?.copyWith(color: Color(type.color))
-                : textStyle,
-            onChanged: (value) {
-              if (searchData.talent != value) {
-                searchData.talent = value;
-                onSearchDataChanged(searchData);
-              }
-            },
+    final textStyle = Theme.of(context).textTheme.bodyMedium;
+    final equipment = (
+      searchData.hasUnique1,
+      searchData.hasUnique2,
+      searchData.hasUnique1Sp,
+    );
+    final filters = [
+      DropdownWithRadio<(Talent?,)>(
+        label: t.talent,
+        value: (searchData.talent,),
+        items: [
+          ((null,), t.talent),
+          ...Talent.values.map((type) => ((type,), type.getName(t))),
+        ],
+        itemStyleBuilder: (item) =>
+            textStyle?.copyWith(color: _filterColor(item?.$1?.color)),
+        onChanged: (value) {
+          if (searchData.talent == value?.$1) return;
+          searchData.talent = value?.$1;
+          onChanged();
+        },
+      ),
+      DropdownWithRadio<(SearchAreaWidthType?,)>(
+        label: t.position,
+        value: (searchData.searchAreaWidth,),
+        items: [
+          ((null,), t.position),
+          ...SearchAreaWidthType.values.map(
+            (type) => ((type,), type.getName(t)),
           ),
+        ],
+        itemStyleBuilder: (item) =>
+            textStyle?.copyWith(color: _filterColor(item?.$1?.color)),
+        onChanged: (value) {
+          if (searchData.searchAreaWidth == value?.$1) return;
+          searchData.searchAreaWidth = value?.$1;
+          onChanged();
+        },
+      ),
+      DropdownWithRadio<(AtkType?,)>(
+        label: t.attack_type,
+        value: (searchData.atkType,),
+        items: [
+          ((null,), t.attack_type),
+          ...AtkType.values.map((type) => ((type,), type.getName(t))),
+        ],
+        itemStyleBuilder: (item) =>
+            textStyle?.copyWith(color: _filterColor(item?.$1?.color)),
+        onChanged: (value) {
+          if (searchData.atkType == value?.$1) return;
+          searchData.atkType = value?.$1;
+          onChanged();
+        },
+      ),
+      DropdownWithRadio<(bool?, bool?, bool)>(
+        label: t.tool_unique_equip,
+        value: equipment,
+        items: [
+          ((null, null, false), t.tool_unique_equip),
+          ((true, null, false), '${t.tool_unique_equip}1'),
+          if (hasUnique1SpUnits) ((true, null, true), t.unique_equip_sp_filter),
+          ((true, true, false), '${t.tool_unique_equip}2'),
+        ],
+        onChanged: (value) {
+          if (value == null || value == equipment) return;
+          searchData.hasUnique1 = value.$1;
+          searchData.hasUnique2 = value.$2;
+          searchData.hasUnique1Sp = value.$3;
+          onChanged();
+        },
+      ),
+      if (hasUnitRoles)
+        DropdownWithRadio<(UnitRoleType?,)>(
+          label: t.unit_role_filter,
+          value: (searchData.role,),
+          items: [
+            ((null,), t.unit_role_filter),
+            ...UnitRoleType.values.map((type) => ((type,), type.getName(t))),
+          ],
+          itemStyleBuilder: (item) =>
+              textStyle?.copyWith(color: _filterColor(item?.$1?.color)),
+          onChanged: (value) {
+            if (searchData.role == value?.$1) return;
+            searchData.role = value?.$1;
+            onChanged();
+          },
         ),
-        SizedBox(width: 8),
-        // 位置过滤器
-        Expanded(
-          child: DropdownWithRadio<SearchAreaWidthType>(
-            label: t.position,
-            value: searchData.searchAreaWidth,
-            selectedValue: searchData.searchAreaWidth,
-            items: [
-              (null, t.position),
-              ...SearchAreaWidthType.values.map(
-                (type) => (type, type.getName(t)),
-              ),
-            ],
-            itemStyleBuilder: (type) => type != null
-                ? textStyle?.copyWith(color: Color(type.color))
-                : textStyle,
-            onChanged: (value) {
-              if (searchData.searchAreaWidth != value) {
-                searchData.searchAreaWidth = value;
-                onSearchDataChanged(searchData);
-              }
-            },
-          ),
-        ),
-        SizedBox(width: 8),
-        // 攻击类型过滤器
-        Expanded(
-          child: DropdownWithRadio<AtkType>(
-            label: t.attack_type,
-            value: searchData.atkType,
-            selectedValue: searchData.atkType,
-            items: [
-              (null, t.attack_type),
-              ...AtkType.values.map((type) => (type, type.getName(t))),
-            ],
-            itemStyleBuilder: (type) => type != null
-                ? textStyle?.copyWith(color: Color(type.color))
-                : textStyle,
-            onChanged: (value) {
-              if (searchData.atkType != value) {
-                searchData.atkType = value;
-                onSearchDataChanged(searchData);
-              }
-            },
-          ),
-        ),
-        SizedBox(width: 8),
-        // 专武过滤器
-        Expanded(
-          child: DropdownWithRadio<(bool?, bool?)>(
-            label: t.tool_unique_equip,
-            value: (searchData.hasUnique1, searchData.hasUnique2),
-            selectedValue: (searchData.hasUnique1, searchData.hasUnique2),
-            items: [
-              ((null, null), t.tool_unique_equip),
-              ((true, null), '${t.tool_unique_equip}1'),
-              ((true, true), '${t.tool_unique_equip}2'),
-            ],
-            itemStyleBuilder: (_) => textStyle,
-            onChanged: (value) {
-              if (searchData.hasUnique1 != value?.$1 ||
-                  searchData.hasUnique2 != value?.$2) {
-                searchData.hasUnique1 = value?.$1;
-                searchData.hasUnique2 = value?.$2;
-                onSearchDataChanged(searchData);
-              }
-            },
-          ),
-        ),
-      ],
+    ];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const spacing = 8.0;
+        final columns = (constraints.maxWidth ~/ 104).clamp(1, filters.length);
+        final width =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+        return Wrap(
+          spacing: spacing,
+          runSpacing: spacing,
+          children: [
+            for (final filter in filters) SizedBox(width: width, child: filter),
+          ],
+        );
+      },
     );
   }
+
+  Color? _filterColor(int? color) => color == null ? null : Color(color);
 }
 
 class ShowResult extends StatefulWidget {
@@ -155,7 +168,9 @@ class _ShowResult extends State<ShowResult> {
             CircularProgressIndicator(color: theme.colorScheme.primary),
             const SizedBox(height: 16),
             Text(
-              '${t.searching}: "${widget.searchQuery}"',
+              widget.searchQuery.isEmpty
+                  ? t.searching
+                  : '${t.searching}: "${widget.searchQuery}"',
               style: texttheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -243,28 +258,20 @@ class UnitSearch extends ConsumerStatefulWidget {
 class _UnitSearchState extends ConsumerState<UnitSearch> {
   final SearchController searchController = SearchController();
   final FocusNode searchFocusNode = FocusNode();
-  List<int> results = []; // 统一的结果列表，包含默认和搜索结果
-  List<int>? defaultResult;
+  late List<int> results;
   String searchQuery = '';
   bool isSearching = false; // 是否正在搜索
   bool isSearchById = false; // 是否按ID搜索
   bool isAscending = false; // 是否正序排列
   UnitRankType rankType = UnitRankType.lastUpdate; // 排序方式
-  UnitSearchData searchData = UnitSearchData();
+  final searchData = UnitSearchData();
+  int _searchRequest = 0;
 
   @override
   void initState() {
-    results = widget.perUnitIds;
     super.initState();
-    final db = ref.read(dbProvider);
-    db.getUnitsData(type: rankType, isDesc: !isAscending).then((units) {
-      if (mounted) {
-        setState(() {
-          results = units.map((e) => e.unitId).toList();
-          defaultResult = results.toList(growable: false);
-        });
-      }
-    });
+    results = widget.perUnitIds;
+    performSearchWithFilters(showLoading: results.isEmpty);
   }
 
   @override
@@ -276,128 +283,76 @@ class _UnitSearchState extends ConsumerState<UnitSearch> {
 
   void onSearchChanged(String query) {
     searchQuery = query.trim();
-    setState(() {
-      if (isSearchById) {
-        // 按ID搜索
-        searchData.unitId = searchQuery.isEmpty
-            ? null
-            : int.tryParse(searchQuery);
-        searchData.unitName = null;
-      } else {
-        // 按角色名搜索
-        searchData.unitName = searchQuery.isEmpty ? null : searchQuery;
-        searchData.unitId = null;
-      }
-    });
+    searchData.unitId = isSearchById ? int.tryParse(searchQuery) : null;
+    searchData.unitName = !isSearchById && searchQuery.isNotEmpty
+        ? searchQuery
+        : null;
     performSearchWithFilters();
   }
 
   void toggleSearchMode() {
-    setState(() {
-      isSearchById = !isSearchById;
-      searchController.clear();
-      searchQuery = '';
-      searchData.unitId = null;
-      searchData.unitName = null;
-    });
-    loadDefaultResults();
+    isSearchById = !isSearchById;
+    searchController.clear();
+    onSearchChanged('');
     searchFocusNode.requestFocus();
   }
 
-  void loadDefaultResults() async {
-    if (mounted) {
-      setState(() {
-        results = defaultResult ?? [];
-        isSearching = false;
-      });
-    }
-  }
-
   void toggleSortOrder() {
-    setState(() {
-      isAscending = !isAscending;
-    });
-    if (searchQuery.isEmpty && !hasActiveFilters()) {
-      loadDefaultResults();
-    } else {
-      performSearchWithFilters();
-    }
+    isAscending = !isAscending;
+    performSearchWithFilters();
   }
 
   void changeRankType(UnitRankType? newRankType) {
     if (newRankType != null && newRankType != rankType) {
-      setState(() {
-        rankType = newRankType;
-      });
-      if (searchQuery.isEmpty && !hasActiveFilters()) {
-        loadDefaultResults();
-      } else {
-        performSearchWithFilters();
-      }
+      rankType = newRankType;
+      performSearchWithFilters();
     }
   }
 
   void clearSearch() {
     searchController.clear();
-    setState(() {
-      searchQuery = '';
-      searchData.clear();
-    });
-    loadDefaultResults();
+    searchQuery = '';
+    searchData.clear();
+    performSearchWithFilters();
     searchFocusNode.requestFocus();
   }
 
-  void performSearchWithFilters() {
-    if (searchQuery.isEmpty && searchData.isEmpty()) {
-      loadDefaultResults();
-    } else {
+  Future<void> performSearchWithFilters({bool showLoading = true}) async {
+    final request = ++_searchRequest;
+    final unitId = searchData.unitId;
+    if (isSearchById &&
+        searchQuery.isNotEmpty &&
+        (unitId == null || unitId <= 0)) {
       setState(() {
-        isSearching = true;
+        results = [];
+        isSearching = false;
       });
-      final db = ref.read(dbProvider);
-      db
-          .getUnitsData(
-            type: rankType,
-            searchData: searchData,
-            isDesc: !isAscending,
-          )
-          .then((units) {
-            if (mounted) {
-              setState(() {
-                results = units.map((e) => e.unitId).toList();
-                isSearching = false;
-              });
-            }
-          })
-          .catchError((e) {
-            if (mounted) {
-              setState(() {
-                results = [];
-                isSearching = false;
-              });
-            }
-          });
+      return;
     }
-  }
-
-  bool hasActiveFilters() {
-    return searchData.searchAreaWidth != null ||
-        searchData.atkType != null ||
-        searchData.isR6 != null ||
-        searchData.hasUnique1 != null ||
-        searchData.hasUnique2 != null ||
-        searchData.talent != null;
+    setState(() {
+      isSearching = showLoading;
+    });
+    final db = ref.read(dbProvider);
+    List<int> unitIds;
+    try {
+      final units = await db.getUnitsData(
+        type: rankType,
+        searchData: searchData,
+        isDesc: !isAscending,
+      );
+      unitIds = units.map((unit) => unit.unitId).toList();
+    } catch (_) {
+      unitIds = [];
+    }
+    if (!mounted || request != _searchRequest) return;
+    setState(() {
+      results = unitIds;
+      isSearching = false;
+    });
   }
 
   void clearFilters() {
-    setState(() {
-      searchData.searchAreaWidth = null;
-      searchData.atkType = null;
-      searchData.isR6 = null;
-      searchData.hasUnique1 = null;
-      searchData.hasUnique2 = null;
-      searchData.talent = null;
-    });
+    searchData.clearFilters();
     performSearchWithFilters();
   }
 
@@ -442,9 +397,9 @@ class _UnitSearchState extends ConsumerState<UnitSearch> {
                         ? TextInputType.number
                         : TextInputType.text,
                     leading: Icon(Icons.search, color: colors.primary),
-                    trailing: searchQuery.isNotEmpty || hasActiveFilters()
+                    trailing: searchQuery.isNotEmpty || searchData.hasFilters
                         ? [
-                            if (hasActiveFilters())
+                            if (searchData.hasFilters)
                               IconButton(
                                 icon: Icon(
                                   Icons.filter_list_off,
@@ -562,12 +517,9 @@ class _UnitSearchState extends ConsumerState<UnitSearch> {
             color: colors.surface,
             child: SearchFilters(
               searchData: searchData,
-              onSearchDataChanged: (newSearchData) {
-                setState(() {
-                  searchData = newSearchData;
-                });
-                performSearchWithFilters();
-              },
+              hasUnitRoles: db.hasUnitRoles,
+              hasUnique1SpUnits: db.hasUnique1SpUnits,
+              onChanged: performSearchWithFilters,
             ),
           ),
           // 搜索结果区域

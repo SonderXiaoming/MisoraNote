@@ -1810,7 +1810,7 @@
       }
     }
   },
-  "skill_action_type_desc_46_1": "对{arg1}造成最大HP {arg2} 伤害",
+  "skill_action_type_desc_46_1": "对{arg1}造成最大 HP {arg2} 的{arg3}伤害",
   "@skill_action_type_desc_46_1": {
     "placeholders": {
       "arg1": {
@@ -1818,10 +1818,13 @@
       },
       "arg2": {
         "type": "String"
+      },
+      "arg3": {
+        "type": "String"
       }
     }
   },
-  "skill_action_type_desc_46_2": "对{arg1}造成剩余HP {arg2} 伤害",
+  "skill_action_type_desc_46_2": "对{arg1}造成剩余 HP {arg2} 的{arg3}伤害",
   "@skill_action_type_desc_46_2": {
     "placeholders": {
       "arg1": {
@@ -1829,16 +1832,22 @@
       },
       "arg2": {
         "type": "String"
+      },
+      "arg3": {
+        "type": "String"
       }
     }
   },
-  "skill_action_type_desc_46_3": "对{arg1}造成初始最大HP {arg2} 伤害",
+  "skill_action_type_desc_46_3": "对{arg1}造成初始最大 HP {arg2} 的{arg3}伤害",
   "@skill_action_type_desc_46_3": {
     "placeholders": {
       "arg1": {
         "type": "String"
       },
       "arg2": {
+        "type": "String"
+      },
+      "arg3": {
         "type": "String"
       }
     }
@@ -2733,5 +2742,353 @@
   "attr_wave_energy_recovery": "TP回复",
   "attr_energy_recovery_rate": "TP上升",
   "attr_energy_reduce_rate": "TP减少",
-  "attr_tp": "TP"
+  "attr_tp": "TP",
+  "unit_role_filter": "职能",
+  "unique_equip_sp_filter": "专1SP",
+  "skill_type_119": "异常强制命中",
+  "skill_type_134": "追击",
+  "skill_type_135": "技能伤害",
+  "skill_type_112": "异常持续时间",
+  "skill_ailment_puppet": "傀儡",
+  "skill_ailment_ub_silence": "连结爆发沉默",
+  "skill_ailment_duration_ratio": "使{arg1}受到的『{arg2}』持续时间变为原来的 {arg3}",
+  "@skill_ailment_duration_ratio": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_ailment_duration_seconds": "使{arg1}受到的『{arg2}』持续时间{arg3} {arg4} 秒",
+  "@skill_ailment_duration_seconds": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      },
+      "arg4": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_ailment_duration_shorter": "缩短",
+  "skill_ailment_duration_longer": "延长",
+  "skill_move_to_target": "移动至{arg1}",
+  "@skill_move_to_target": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_speed_overlay": "使{arg1}的行动速度{arg2} {arg3}，可与其他行动速度效果叠加{arg4}",
+  "@skill_speed_overlay": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      },
+      "arg4": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_damage": "{arg1}受到伤害时触发",
+  "@skill_trigger_damage": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_hp_ratio": "{arg1}的 HP 降至 [{arg2}%] 或以下时触发",
+  "@skill_trigger_hp_ratio": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_critical_damage": "{arg1}受到暴击伤害时触发",
+  "@skill_trigger_critical_damage": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_battle_start": "战斗开始时触发",
+  "skill_trigger_battle_time": "战斗剩余时间不足 [{arg1}] 秒时触发",
+  "@skill_trigger_battle_time": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_dot_damage": "{arg1}受到持续伤害时触发",
+  "@skill_trigger_dot_damage": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_hp_loss": "{arg1}的 HP 减少 [{arg2}] 时触发",
+  "@skill_trigger_hp_loss": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_enemy_hit": "{arg1}受到敌人攻击时触发",
+  "@skill_trigger_enemy_hit": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_dot_state": "{arg1}进入持续伤害状态时触发",
+  "@skill_trigger_dot_state": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_branch_remaining_time": "战斗剩余时间 {arg1} [{arg2}] 秒",
+  "@skill_branch_remaining_time": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_branch_higher_stat": "{arg1}中{arg3}{arg2}高于自身的角色",
+  "@skill_branch_higher_stat": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_branch_has": "有",
+  "skill_branch_lacks": "没有",
+  "skill_branch_barrier_count": "{arg1}的护盾数量 {arg2} [{arg3}]",
+  "@skill_branch_barrier_count": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_branch_barrier_type": "{arg1}{arg3}无效或吸收{arg2}伤害的护盾",
+  "@skill_branch_barrier_type": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_branch_debuff_count": "{arg1}身上的减益种类数 {arg2} [{arg3}]",
+  "@skill_branch_debuff_count": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_branch_action": "{arg1}时，使用动作({arg2})",
+  "@skill_branch_action": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "int"
+      }
+    }
+  },
+  "skill_action_damage_limit": "，伤害上限 {arg1}",
+  "@skill_action_damage_limit": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_fixed_hp": "固定 HP",
+  "skill_fixed_tp": "固定 TP",
+  "skill_tp_reduction_resistance": "使{arg1}受到的 TP 降低效果变为原来的 {arg2}{arg3}",
+  "@skill_tp_reduction_resistance": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_tp_reduction_cap": "使{arg1}受到的 TP 降低量上限变为 {arg2}{arg3}",
+  "@skill_tp_reduction_cap": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_force_ailment_hit": "使{arg1}受到的『{arg2}』强制命中",
+  "@skill_force_ailment_hit": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_follow_up_damage": "使{arg1}进入追击状态，普通攻击或技能命中后追加 {arg3} 的{arg2}伤害{arg4}",
+  "@skill_follow_up_damage": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      },
+      "arg4": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_ub_damage": "连结爆发伤害",
+  "skill_seal_consume_by_action": "使{arg1}消耗标记，层数由动作({arg2})决定",
+  "@skill_seal_consume_by_action": {
+    "placeholders": {
+      "arg1": {"type": "String"},
+      "arg2": {"type": "int"}
+    }
+  },
+  "skill_damage_up": "使{arg1}的{arg2}增加 {arg3}{arg4}",
+  "@skill_damage_up": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      },
+      "arg4": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_dot_damage_up": "使{arg1}受到的{arg2}增加 {arg3}{arg4}{arg5}",
+  "@skill_dot_damage_up": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      },
+      "arg2": {
+        "type": "String"
+      },
+      "arg3": {
+        "type": "String"
+      },
+      "arg4": {
+        "type": "String"
+      },
+      "arg5": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_dot_damage_generic": "持续伤害",
+  "skill_dot_damage_up_limit": "，伤害提升上限 {arg1}",
+  "@skill_dot_damage_up_limit": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  },
+  "skill_trigger_death": "死亡时触发",
+  "skill_trigger_stealth": "进入潜伏状态时触发",
+  "skill_trigger_break": "进入 BREAK 状态时触发",
+  "skill_trigger_probability": "，触发概率 [{arg1}%]",
+  "@skill_trigger_probability": {
+    "placeholders": {
+      "arg1": {
+        "type": "String"
+      }
+    }
+  }
 }

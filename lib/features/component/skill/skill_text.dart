@@ -10,6 +10,7 @@ class ActionHandler {
   late int atk;
   late SkillActionInfo action;
   late SkillDataData skillData;
+  late Map<int, SkillActionInfo> _actionsById;
   late String tag;
   bool isOtherRfSkill = false; // 是否为回避等技能
   bool isOtherLimitAction = false; // 是否为等级限制技能
@@ -164,17 +165,24 @@ class ActionHandler {
       final rangeText = t.skill_target_assignment_3;
       return depend + rangeText;
     } else {
-      final rangeText =
-          (getTargetNumber() + getTargetRange() + getTargetAssignment());
-      final targetType = getTargetType();
+      final isFullRange = action.targetRange <= 0 || action.targetRange >= 2160;
+      final isAllFarthest =
+          action.targetType == 4 &&
+          (action.targetCount == 0 || action.targetCount == 99) &&
+          isFullRange &&
+          action.targetArea != 1;
+      final rangeText = isAllFarthest
+          ? getTargetAssignment()
+          : getTargetNumber() + getTargetRange() + getTargetAssignment();
+      final targetType = getTargetType(omitFarthest: isAllFarthest);
       return depend +
           (targetType.isNotEmpty ? "『$targetType』" : t.none) +
           rangeText +
-          getTargetCount();
+          (isAllFarthest ? t.skill_target_all : getTargetCount());
     }
   }
 
-  String getTargetType() {
+  String getTargetType({bool omitFarthest = false}) {
     String targetArea = "";
     if ({7, 8, 9}.contains(action.targetArea)) {
       targetArea = t.skill_area_exclude_summon;
@@ -187,7 +195,7 @@ class ActionHandler {
     } else if ({2, 8}.contains(action.targetType)) {
       target = t.skill_target_2_8;
     } else if (action.targetType == 4) {
-      target = t.skill_target_4;
+      target = omitFarthest ? t.none : t.skill_target_4;
     } else if ({5, 25}.contains(action.targetType)) {
       target = t.skill_target_5_25;
     } else if ({6, 26}.contains(action.targetType)) {
@@ -280,51 +288,50 @@ class ActionHandler {
     String percent = "",
     bool hideIndex = false,
     int? maxValue,
+    bool truncate = true,
   }) {
-    String lebelText = t.skill_level_text;
-    String atkText = t.skill_atk_text;
-    String value = "";
-    if (v3 == 0.0) {
-      if (v1 == 0.0 && v2 != 0.0) {
-        value =
-            "[${(v2 * level).toInt()}$percent] <{${index + 1}}$v2 * $lebelText>";
-      } else if (v1 != 0.0 && v2 == 0.0) {
-        value = "{$index}[$v1$percent]";
-      } else if (v1 != 0.0) {
-        value =
-            "[${(v1 + v2 * level).toInt()}$percent] <{$index}$v1 + {${index + 1}}$v2 * $lebelText>";
-      } else {
-        value = "{$index}[0]$percent";
-      }
-    } else if (v4 != 0.0) {
-      value =
-          "[${(v1 + v2 * level + (v3 + v4 * level) * atk).toInt()}$percent] <{$index}$v1 + {${index + 1}}$v2 * $lebelText + ﹙{${index + 2}}$v3 + {${index + 3}}$v4 * $lebelText﹚ * $atkText>";
-    } else if (v1 == 0.0 && v2 != 0.0) {
-      value =
-          "[${(v2 + v3 * atk).toInt()}$percent] <{${index + 1}}$v2 + {${index + 2}}$v3 * $atkText>";
-    } else if (v1 == 0.0) {
-      value = "[${(v3 * atk).toInt()}$percent] <{${index + 2}}$v3 * $atkText>";
-    } else if (v2 != 0.0) {
-      value =
-          "[${(v1 + v2 * level + v3 * atk).toInt()}$percent] <{$index}$v1 + {${index + 1}}$v2 * $lebelText + {${index + 2}}$v3 * $atkText>";
-    } else {
-      value = "{$index}[0]$percent";
+    String parameter(int number) => hideIndex ? '' : '{$number}';
+
+    if (v2 == 0 && v3 == 0 && v4 == 0) {
+      final value = maxValue?.toString() ?? (v1 == 0 ? '0' : '$v1');
+      return '${parameter(index)}[$value$percent]';
     }
 
-    if (maxValue != null) {
-      value = value.replaceAll(
-        RegExp(r"\[.*?\]"),
-        "[${maxValue.toInt()}$percent]",
-      );
+    final levelText = t.skill_level_text;
+    final atkText = t.skill_atk_text;
+    final terms = <String>[];
+    void addTerm(double value, int number, [String suffix = '']) {
+      if (value == 0) return;
+      final sign = value < 0
+          ? (terms.isEmpty ? '-' : ' - ')
+          : (terms.isEmpty ? '' : ' + ');
+      terms.add('$sign${parameter(number)}${value.abs()}$suffix');
     }
-    if (hideIndex) {
-      value = value.replaceAll(RegExp(r"\{.*?\}"), "");
+
+    addTerm(v1, index);
+    addTerm(v2, index + 1, ' * $levelText');
+    if (v4 == 0) {
+      addTerm(v3, index + 2, ' * $atkText');
+    } else if (v3 == 0) {
+      addTerm(v4, index + 3, ' * $levelText * $atkText');
+    } else {
+      final sign = v4 < 0 ? '-' : '+';
+      final attackFactor =
+          '${parameter(index + 2)}$v3 $sign '
+          '${parameter(index + 3)}${v4.abs()} * $levelText';
+      terms.add('${terms.isEmpty ? '' : ' + '}﹙$attackFactor﹚ * $atkText');
     }
-    if (level == 0) {
-      value = value.replaceAll(RegExp(r"\[.*?\] <"), " <");
-    }
-    return value;
+
+    final total = v1 + v2 * level + (v3 + v4 * level) * atk;
+    final value =
+        maxValue?.toString() ??
+        (truncate ? total.toInt().toString() : _displayNumber(total));
+    final formula = '<${terms.join()}>';
+    return level == 0 ? '$formula$percent' : '[$value$percent] $formula';
   }
+
+  String _displayNumber(double value) =>
+      value.toStringAsFixed(8).replaceFirst(RegExp(r'\.?0+$'), '');
 
   String getTimeText(
     int index,
@@ -333,7 +340,7 @@ class ActionHandler {
     bool hideIndex = false,
   }) {
     return t.skill_effect_time(
-      getValueText(index, v1, v2, hideIndex: hideIndex),
+      getValueText(index, v1, v2, hideIndex: hideIndex, truncate: false),
     );
   }
 
@@ -477,12 +484,14 @@ class ActionHandler {
     SkillActionInfo action,
     SkillDataData skillData,
     int level,
-    int atk,
-  ) {
+    int atk, {
+    Map<int, SkillActionInfo> actionsById = const {},
+  }) {
     this.level = level;
     this.atk = atk;
     this.action = action;
     this.skillData = skillData;
+    _actionsById = actionsById;
     tag = "";
     final skillType = SkillActionType.getByType(action.actionType);
     switch (skillType) {
@@ -521,6 +530,8 @@ class ActionHandler {
         return trigger();
       case SkillActionType.triggerV2:
         return triggerV2();
+      case SkillActionType.ailmentDuration:
+        return ailmentDuration();
       case SkillActionType.charge:
       case SkillActionType.damageCharge:
         return charge();
@@ -659,6 +670,8 @@ class ActionHandler {
         return sealCount();
       case SkillActionType.persistent:
         return persistent();
+      case SkillActionType.forceAilmentHit:
+        return forceAilmentHit();
       case SkillActionType.magicChange:
         return magicChange();
       case SkillActionType.magicChangeReduceDamage:
@@ -677,32 +690,20 @@ class ActionHandler {
         return damageChange();
       case SkillActionType.sealConsume:
         return sealConsume();
+      case SkillActionType.followUpDamage:
+        return followUpDamage();
+      case SkillActionType.skillDamageUp:
+        return skillDamageUp();
       case SkillActionType.unknown:
-        return t.unknown;
       case SkillActionType.cure:
-        // TODO: Handle this case.
-        throw UnimplementedError();
       case SkillActionType.continuousAttack:
-        // TODO: Handle this case.
-        throw UnimplementedError();
       case SkillActionType.continuousAttackNearby:
-        // TODO: Handle this case.
-        throw UnimplementedError();
       case SkillActionType.changeActionSpeedField:
-        // TODO: Handle this case.
-        throw UnimplementedError();
       case SkillActionType.changeUbTime:
-        // TODO: Handle this case.
-        throw UnimplementedError();
       case SkillActionType.ifTargeted:
-        // TODO: Handle this case.
-        throw UnimplementedError();
       case SkillActionType.division:
-        // TODO: Handle this case.
-        throw UnimplementedError();
       case SkillActionType.hpChange:
-        // TODO: Handle this case.
-        throw UnimplementedError();
+        return t.unknown;
     }
   }
 
@@ -758,11 +759,10 @@ class ActionHandler {
         ? t.skill_ahead
         : t.skill_rear);
 
-    final moveText = t.skill_move(
-      getTarget(),
-      positionText,
-      action.actionValue1.abs().toInt(),
-    );
+    final target = getTarget();
+    final moveText = action.actionValue1 == 0
+        ? t.skill_move_to_target(target)
+        : t.skill_move(target, positionText, action.actionValue1.abs().toInt());
     final returnText = t.skill_return;
     final speedText = t.skill_move_speed(action.actionValue2.toInt());
 
@@ -798,7 +798,7 @@ class ActionHandler {
         return t.skill_action_type_desc_3_pull(
           getTarget(),
           t.skill_pull,
-          action.actionValue1.toInt(),
+          action.actionValue1.abs().toInt(),
         );
       default:
         return t.unknown;
@@ -832,43 +832,28 @@ class ActionHandler {
   }
 
   String speed() {
-    tag =
-        ({
-          1: t.skill_ailment_1,
-          2: t.skill_ailment_2,
-          3: t.skill_ailment_3,
-          4: t.skill_ailment_4,
-          5: t.skill_ailment_5,
-          6: t.skill_ailment_6,
-          7: t.skill_ailment_7_12_14,
-          12: t.skill_ailment_7_12_14,
-          14: t.skill_ailment_7_12_14,
-          8: t.skill_ailment_8,
-          9: t.skill_ailment_9,
-          10: t.skill_ailment_10,
-          11: t.skill_ailment_11,
-          13: t.skill_ailment_13,
-        }[action.actionDetail1] ??
-        t.unknown);
+    tag = _speedAilment(action.actionDetail1);
     final value = getValueText(1, action.actionValue1, action.actionValue2);
     final time = getTimeText(3, action.actionValue3, v2: action.actionValue4);
-    String descText = "";
     if (action.actionType ==
         SkillActionType.superimposeChangeActionSpeed.value) {
-      tag += t.skill_ailment_extra;
-    } else if (action.actionType == SkillActionType.speedField.value) {
+      final percent = getValueText(
+        1,
+        action.actionValue1 * 100,
+        action.actionValue2 * 100,
+        percent: '%',
+        truncate: false,
+      );
+      final direction = action.actionDetail1 == 1
+          ? t.skill_reduce
+          : t.skill_increase;
+      return t.skill_speed_overlay(getTarget(), direction, percent, time);
+    }
+    if (action.actionType == SkillActionType.speedField.value) {
       tag += t.skill_ailment_field;
     }
     if ([1, 2].contains(action.actionDetail1)) {
-      if (action.actionType ==
-          SkillActionType.superimposeChangeActionSpeed.value) {
-        final type = action.actionDetail1 == 1
-            ? t.skill_reduce
-            : t.skill_increase;
-        descText = t.skill_action_speed_change(type, value);
-      } else {
-        descText = t.skill_action_speed_multiple(value);
-      }
+      final descText = t.skill_action_speed_multiple(value);
       if (action.actionType == SkillActionType.speedField.value) {
         return t.skill_action_type_desc_field(
           descText,
@@ -885,6 +870,22 @@ class ActionHandler {
       return t.skill_action_type_desc_8(getTarget(), tag, time, count);
     }
   }
+
+  String _speedAilment(int type) => switch (type) {
+    1 => t.skill_ailment_1,
+    2 => t.skill_ailment_2,
+    3 => t.skill_ailment_3,
+    4 => t.skill_ailment_4,
+    5 => t.skill_ailment_5,
+    6 => t.skill_ailment_6,
+    7 || 12 || 14 => t.skill_ailment_7_12_14,
+    8 => t.skill_ailment_8,
+    9 => t.skill_ailment_9,
+    10 => t.skill_ailment_10,
+    11 => t.skill_ailment_11,
+    13 => t.skill_ailment_13,
+    _ => t.unknown,
+  };
 
   String dot() {
     tag = DotType.get(action.actionDetail1).getName(t);
@@ -1010,25 +1011,38 @@ class ActionHandler {
   }
 
   String trigger() {
-    final desc =
-        {
-          2: t.skill_action_type_desc_17_2(action.actionValue1.toInt()),
-          3: t.skill_action_type_desc_17_3(action.actionValue3.toInt()),
-          4: t.skill_action_type_desc_17_4(action.actionValue1.toInt()),
-          5: t.skill_action_type_desc_17_5(action.actionValue1.toInt()),
-          7: t.skill_action_type_desc_17_7(action.actionValue3.toInt()),
-          8: t.skill_action_type_desc_17_8(action.actionValue1.toInt()),
-          9: t.skill_action_type_desc_17_9(
-            action.actionValue1.toInt(),
-            getTimeText(3, action.actionValue3, hideIndex: true),
-          ),
-          10: t.skill_action_type_desc_17_10(action.actionValue1.toInt()),
-          11: t.skill_action_type_desc_17_11,
-          13: t.skill_action_type_desc_17_13(action.actionValue3.toInt()),
-          14: t.skill_action_type_desc_17_17(action.actionValue1.toInt()),
-        }[action.actionDetail1] ??
-        t.unknown;
-    return t.skill_action_condition(desc);
+    final target = getTarget();
+    final threshold = _displayNumber(action.actionValue3);
+    final desc = switch (action.actionDetail1) {
+      2 => t.skill_trigger_damage(target),
+      3 => t.skill_trigger_hp_ratio(target, threshold),
+      4 => t.skill_trigger_death,
+      5 => t.skill_trigger_critical_damage(target),
+      7 =>
+        action.actionValue3 == 90
+            ? t.skill_trigger_battle_start
+            : t.skill_trigger_battle_time(threshold),
+      8 => t.skill_trigger_stealth,
+      9 => t.skill_trigger_break,
+      10 => t.skill_trigger_dot_damage(target),
+      11 => t.skill_action_type_desc_17_11,
+      13 => t.skill_trigger_hp_loss(target, threshold),
+      14 => t.skill_trigger_enemy_hit(target),
+      15 => t.skill_trigger_dot_state(target),
+      _ => t.unknown,
+    };
+    if (desc == t.unknown) return desc;
+    final probability = action.actionValue1;
+    final chance =
+        const {2, 4, 5, 8, 9, 10, 14}.contains(action.actionDetail1) &&
+            probability > 0 &&
+            probability < 100
+        ? t.skill_trigger_probability(_displayNumber(probability))
+        : '';
+    final time = action.actionDetail1 == 9 && action.actionValue3 > 0
+        ? getTimeText(3, action.actionValue3, hideIndex: true)
+        : '';
+    return t.skill_action_condition('$desc$chance$time');
   }
 
   String loopTrigger() {
@@ -1134,7 +1148,48 @@ class ActionHandler {
     }
   }
 
+  String? _battleStateBranch() {
+    final kind = action.actionDetail1;
+    final target = getTarget();
+    final value = _displayNumber(action.actionValue3);
+    String condition(bool met) {
+      final comparison = met ? '≥' : '<';
+      return switch (kind) {
+        730 => t.skill_branch_remaining_time(met ? '<' : '≥', value),
+        >= 740 && <= 749 => t.skill_branch_higher_stat(
+          target,
+          kind == 740
+              ? t.skill_hp_max
+              : BuffType.getByType(kind - 740).getName(t),
+          met ? t.skill_branch_has : t.skill_branch_lacks,
+        ),
+        750 => t.skill_branch_barrier_count(target, comparison, value),
+        >= 761 && <= 769 => t.skill_branch_barrier_type(
+          target,
+          kind == 761 ? t.physical : t.magic,
+          met ? t.skill_branch_has : t.skill_branch_lacks,
+        ),
+        770 => t.skill_branch_debuff_count(target, comparison, value),
+        _ => t.unknown,
+      };
+    }
+
+    final satisfied = condition(true);
+    if (satisfied == t.unknown) return null;
+    final clauses = [
+      if (action.actionDetail2 > 0)
+        t.skill_branch_action(satisfied, action.actionDetail2 % 100),
+      if (action.actionDetail3 > 0)
+        t.skill_branch_action(condition(false), action.actionDetail3 % 100),
+    ];
+    return clauses.isEmpty
+        ? t.unknown
+        : t.skill_action_condition(clauses.join('\n'));
+  }
+
   String ifStatus() {
+    final branch = _battleStateBranch();
+    if (branch != null) return branch;
     final status = getStatus();
     String trueClause = t.unknown;
     String falseClause = t.unknown;
@@ -1329,11 +1384,14 @@ class ActionHandler {
     }
 
     //------------ 3) 构造 commonDesc 字符串 ------------
+    final (multiplier, unit) = _coefficientScale();
     final value = getValueText(
       2,
-      action.actionValue2,
-      action.actionValue3,
+      action.actionValue2 * multiplier,
+      action.actionValue3 * multiplier,
+      percent: unit,
       hideIndex: true,
+      truncate: false,
     );
     final commonDesc = t.skill_action_change_coe(
       (action.actionDetail1 % 100).toInt(),
@@ -1398,21 +1456,54 @@ class ActionHandler {
       extraDesc = t.unknown;
     }
     // ------------ 5) 计算 limitDesc 并返回最终结果 ------------
-    if (action.actionValue4.toInt() == 0) {
+    if (action.actionValue4 == 0 && action.actionValue5 == 0) {
       return extraDesc;
     }
     final limitValue = getValueText(
       4,
-      action.actionValue4,
-      action.actionValue5,
+      action.actionValue4 * multiplier,
+      action.actionValue5 * multiplier,
+      percent: unit,
       hideIndex: true,
+      truncate: false,
     );
     final limitDesc = t.skill_action_limit(limitValue);
     // extraDesc + limit
     return extraDesc == t.unknown ? t.unknown : extraDesc + limitDesc;
   }
 
+  (int, String) _coefficientScale() {
+    final target = _actionsById[action.actionDetail1];
+    if (target == null || action.actionType != SkillActionType.additive.value) {
+      return (1, '');
+    }
+
+    final param = action.actionDetail2;
+    final baseOrLevel = param == 1 || param == 2;
+    final detail = target.actionDetail1;
+    final scale = switch (SkillActionType.getByType(target.actionType)) {
+      SkillActionType.damage when param == 6 => 100,
+      SkillActionType.changeActionSpeed
+          when baseOrLevel && (detail == 1 || detail == 2) =>
+        100,
+      SkillActionType.superimposeChangeActionSpeed when baseOrLevel => 100,
+      SkillActionType.auraField when baseOrLevel && target.actionDetail2 == 2 =>
+        1,
+      SkillActionType.rateDamage when baseOrLevel => 1,
+      SkillActionType.inhibitHealAction when param == 1 || param == 4 => 100,
+      SkillActionType.damageReduce
+          when baseOrLevel && detail >= 1 && detail <= 3 =>
+        1,
+      SkillActionType.tpHitReduce when detail == 0 && param == 1 => 100,
+      SkillActionType.dotUp when param == 1 => 1,
+      _ => 0,
+    };
+    return scale == 0 ? (1, '') : (scale, '%');
+  }
+
   String ifSpStatus() {
+    final branch = _battleStateBranch();
+    if (branch != null) return branch;
     final status = getStatus();
     String trueClause = t.unknown;
     String falseClause = t.unknown;
@@ -1653,6 +1744,23 @@ class ActionHandler {
   }
 
   String seal() {
+    if (action.actionValue4 == 0) {
+      final modifier = _actionsById.values
+          .where(
+            (candidate) =>
+                candidate.actionType == SkillActionType.additive.value &&
+                candidate.actionDetail1 == action.actionId &&
+                candidate.actionDetail2 == 4 &&
+                candidate.actionValue2 + candidate.actionValue3 * level < 0,
+          )
+          .firstOrNull;
+      if (modifier != null) {
+        return t.skill_seal_consume_by_action(
+          getTarget(),
+          modifier.actionId % 100,
+        );
+      }
+    }
     final count = action.actionValue4.abs();
     if (action.actionValue4 <= 0) {
       return t.skill_action_type_desc_35_reduce(getTarget(), count.toInt());
@@ -1686,6 +1794,7 @@ class ActionHandler {
       action.actionValue1,
       action.actionValue2,
       v3: action.actionValue3,
+      v4: action.actionValue4,
     );
     final time = getTimeText(5, action.actionValue5, v2: action.actionValue6);
     final damage = t.skill_action_type_desc_36_damage(value, atkType);
@@ -1704,6 +1813,7 @@ class ActionHandler {
       action.actionValue1,
       action.actionValue2,
       v3: action.actionValue3,
+      v4: action.actionValue4,
     );
     final heal = t.skill_action_type_desc_37_heal(value);
     final time = getTimeText(5, action.actionValue5, v2: action.actionValue6);
@@ -1716,7 +1826,7 @@ class ActionHandler {
   }
 
   String dotField() {
-    final time = getTimeText(3, action.actionValue1, v2: action.actionValue2);
+    final time = getTimeText(1, action.actionValue1, v2: action.actionValue2);
     final actionDesc = t.skill_action_type_desc_38_action(
       action.actionDetail1 % 100,
     );
@@ -1730,9 +1840,9 @@ class ActionHandler {
 
   String auraField() {
     final value = getValueText(
-      2,
+      1,
+      action.actionValue1,
       action.actionValue2,
-      action.actionValue3,
       percent: getPercent(),
     );
     final aura = getBuffText(action.actionDetail1.toDouble(), valueText: value);
@@ -1762,15 +1872,23 @@ class ActionHandler {
       action.actionValue1,
       action.actionValue2,
       percent: "%",
+      truncate: false,
     );
-    final limit = action.actionValue3 != 0.0
-        ? t.skill_action_damage_limit_int(action.actionValue3.toInt())
-        : "";
+    final limit = action.actionValue3 > 0 || action.actionValue4 > 0
+        ? t.skill_action_damage_limit(
+            getValueText(3, action.actionValue3, action.actionValue4),
+          )
+        : '';
+    final damageType = switch (action.actionDetail2) {
+      1 || 3 => t.physical,
+      2 || 4 => t.magic,
+      _ => '',
+    };
     final result =
         {
-          1: t.skill_action_type_desc_46_1(getTarget(), value),
-          2: t.skill_action_type_desc_46_2(getTarget(), value),
-          3: t.skill_action_type_desc_46_3(getTarget(), value),
+          1: t.skill_action_type_desc_46_1(getTarget(), value, damageType),
+          2: t.skill_action_type_desc_46_2(getTarget(), value, damageType),
+          3: t.skill_action_type_desc_46_3(getTarget(), value, damageType),
         }[action.actionDetail1] ??
         t.unknown;
     return result + limit + takeDamageTp();
@@ -1781,13 +1899,20 @@ class ActionHandler {
   }
 
   String hot() {
-    final type =
-        {1: t.attr_hp, 2: t.attr_tp}[action.actionDetail2] ?? t.unknown;
+    final isTp = action.actionDetail2 == 2 || action.actionDetail2 == 4;
+    final type = switch (action.actionDetail2) {
+      1 => t.attr_hp,
+      2 => t.attr_tp,
+      3 => t.skill_fixed_hp,
+      4 => t.skill_fixed_tp,
+      _ => t.unknown,
+    };
     final value = getValueText(
       1,
       action.actionValue1,
       action.actionValue2,
-      v3: action.actionValue3,
+      v3: isTp ? 0 : action.actionValue3,
+      v4: isTp ? 0 : action.actionValue4,
     );
     final time = getTimeText(5, action.actionValue5, v2: action.actionValue6);
     if (type != t.unknown) {
@@ -2202,11 +2327,17 @@ class ActionHandler {
 
   String tpHitReduce() {
     final time = getTimeText(2, action.actionValue2, v2: action.actionValue3);
-    return t.skill_action_type_desc_98(
-      getTarget(),
-      action.actionValue1.toString(),
-      time,
-    );
+    if (action.actionDetail1 == 0) {
+      final percent = getValueText(
+        1,
+        action.actionValue1 * 100,
+        0,
+        percent: '%',
+      );
+      return t.skill_tp_reduction_resistance(getTarget(), percent, time);
+    }
+    final cap = getValueText(1, action.actionValue1, 0);
+    return t.skill_tp_reduction_cap(getTarget(), cap, time);
   }
 
   String ignoreSpeedDown() {
@@ -2266,15 +2397,15 @@ class ActionHandler {
         })
         .whereType<String>()
         .join("、");
-    effectName = effectName.isNotEmpty ? "『$effectName』" : "";
-    final multiple = 1 + action.actionValue1 / 100;
-    final limit = t.skill_action_damage_limit_int(action.actionValue7.toInt());
-    return t.skill_action_type_desc_110(
-      getTarget(),
-      effectName,
-      multiple.toString(),
-      limit,
-    );
+    effectName = effectName.isNotEmpty
+        ? "『$effectName』${t.skill_damage}"
+        : t.skill_dot_damage_generic;
+    final value = getValueText(1, action.actionValue1, 0, percent: '%');
+    final limit = action.actionValue7 > 0
+        ? t.skill_dot_damage_up_limit(getValueText(7, action.actionValue7, 0))
+        : '';
+    final time = getTimeText(2, action.actionValue2);
+    return t.skill_dot_damage_up(getTarget(), effectName, value, limit, time);
   }
 
   String sealCount() {
@@ -2292,6 +2423,66 @@ class ActionHandler {
     final time = getTimeText(1, action.actionValue1);
     final status = t.skill_action_type_116;
     return t.skill_action_type_desc_116_121_123_124(getTarget(), status, time);
+  }
+
+  String _affectedAilment(int subtype) => switch (action.actionDetail1) {
+    8 => _speedAilment(subtype),
+    9 => DotType.get(subtype).getName(t),
+    11 => switch (subtype) {
+      1 => t.skill_charm_1,
+      3 => t.skill_ailment_puppet,
+      _ => t.skill_charm_0,
+    },
+    12 => (subtype == 0 ? t.physical : t.magic) + t.skill_type_12,
+    13 => subtype == 1 ? t.skill_ailment_ub_silence : t.skill_type_13,
+    _ => t.unknown,
+  };
+
+  String forceAilmentHit() {
+    final state = _affectedAilment(action.actionValue4.toInt());
+    return t.skill_force_ailment_hit(getTarget(), state);
+  }
+
+  String ailmentDuration() {
+    final states =
+        [
+              action.actionValue4,
+              action.actionValue5,
+              action.actionValue6,
+              action.actionValue7,
+            ]
+            .where((value) => value >= 0)
+            .map((value) => _affectedAilment(value.toInt()))
+            .toSet();
+    if (states.isEmpty || states.length == 1 && states.contains(t.unknown)) {
+      return t.unknown;
+    }
+    final target = getTarget();
+    final state = states.join('、');
+    if (action.actionValue1 == 1) {
+      final percent = getValueText(
+        2,
+        100 + action.actionValue2,
+        action.actionValue3,
+        percent: '%',
+        hideIndex: true,
+        truncate: false,
+      );
+      return t.skill_ailment_duration_ratio(target, state, percent);
+    }
+    final isShorter = action.actionValue2 + action.actionValue3 * level < 0;
+    final sign = isShorter ? -1 : 1;
+    final seconds = getValueText(
+      2,
+      action.actionValue2 * sign,
+      action.actionValue3 * sign,
+      hideIndex: true,
+      truncate: false,
+    );
+    final change = isShorter
+        ? t.skill_ailment_duration_shorter
+        : t.skill_ailment_duration_longer;
+    return t.skill_ailment_duration_seconds(target, state, change, seconds);
   }
 
   String magicChange() {
@@ -2368,5 +2559,33 @@ class ActionHandler {
       action.actionDetail1 % 100,
       getTimeText(4, action.actionValue4, hideIndex: true),
     );
+  }
+
+  String followUpDamage() {
+    final damageType = switch (action.actionDetail1) {
+      1 || 3 => t.physical,
+      2 || 4 => t.magic,
+      _ => t.unknown,
+    };
+    final value = getValueText(1, action.actionValue1, 0, percent: '%');
+    final time = getTimeText(3, action.actionValue3);
+    return t.skill_follow_up_damage(getTarget(), damageType, value, time);
+  }
+
+  String skillDamageUp() {
+    final damageType = switch (action.actionDetail1) {
+      10 => t.skill_ub_damage,
+      20 => t.skill_type_135,
+      _ => t.unknown,
+    };
+    final value = getValueText(
+      1,
+      action.actionValue1,
+      action.actionValue2,
+      percent: '%',
+      truncate: false,
+    );
+    final time = getTimeText(3, action.actionValue3, v2: action.actionValue4);
+    return t.skill_damage_up(getTarget(), damageType, value, time);
   }
 }

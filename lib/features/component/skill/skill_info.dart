@@ -5,12 +5,15 @@ import 'package:misora_note/core/db/database.dart';
 import 'package:misora_note/core/db/general.dart';
 import 'package:misora_note/core/db/model.dart';
 import 'package:misora_note/features/component/base.dart';
-import 'package:misora_note/features/component/tag.dart';
 import 'package:misora_note/features/component/skill/skill_text.dart';
 import 'package:misora_note/features/component/image.dart';
 import 'package:misora_note/features/component/card/unit_card.dart';
+import 'package:misora_note/features/component/tag.dart';
 import 'package:misora_note/l10n/app_localizations.dart';
 import 'package:misora_note/features/component/skill/skill_type.dart';
+
+RegExp _actionReferencePattern(AppLocalizations t) =>
+    RegExp('${RegExp.escape(t.skill_action)}\\((\\d+)\\)');
 
 class SkillActionText extends StatelessWidget {
   final int actionId;
@@ -20,6 +23,8 @@ class SkillActionText extends StatelessWidget {
   final bool showCoe;
   final int index;
   final UnitType unitType;
+  final Set<int> actionNumbers;
+  final List<List<int>> conditionPaths;
   const SkillActionText({
     super.key,
     required this.actionId,
@@ -29,6 +34,8 @@ class SkillActionText extends StatelessWidget {
     required this.index,
     required this.unitType,
     this.summonUnitId,
+    this.actionNumbers = const {},
+    this.conditionPaths = const [],
   });
 
   @override
@@ -36,37 +43,79 @@ class SkillActionText extends StatelessWidget {
     final t = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final tagStack = <(String, Color)>[("root", colors.onSurface)];
+    final references = _actionReferencePattern(t);
+    final characters = actionDesc.characters.toList();
+    final openTags = <int>[];
+    final matchedTags = <int>{};
+    for (var i = 0; i < characters.length; i++) {
+      final char = characters[i];
+      if (SkillTag.tagPairs.containsKey(char)) {
+        openTags.add(i);
+      } else if (openTags.isNotEmpty &&
+          SkillTag.tagPairs[characters[openTags.last]] == char) {
+        matchedTags.add(openTags.removeLast());
+        matchedTags.add(i);
+      }
+    }
+
+    final tagColors = [colors.onSurface];
     final parts = <(String, Color)>[];
     var buffer = "";
-    final desc = actionDesc;
-    for (var char in desc.characters) {
-      if (SkillTag.tagPairs.containsKey(char)) {
-        if (buffer.isNotEmpty) {
-          parts.add((buffer, tagStack.last.$2));
-          buffer = "";
-        }
-        final color = Color(SkillTag.tagColor(char.toString()));
-        parts.add((char.toString(), color));
-        tagStack.add((char.toString(), color));
-      } else if (SkillTag.tagPairs.containsValue(char)) {
-        if (tagStack.length > 1 &&
-            SkillTag.tagPairs[tagStack.last.$1] == char) {
-          if (buffer.isNotEmpty) {
-            parts.add((buffer, tagStack.last.$2));
-            buffer = "";
-          }
-          parts.add((char.toString(), tagStack.last.$2));
-          tagStack.removeLast();
-        } else {
-          buffer += char;
-        }
-      } else {
+    for (var i = 0; i < characters.length; i++) {
+      final char = characters[i];
+      if (!matchedTags.contains(i)) {
         buffer += char;
+        continue;
+      }
+      if (buffer.isNotEmpty) {
+        parts.add((buffer, tagColors.last));
+        buffer = "";
+      }
+      final opening = SkillTag.tagPairs.containsKey(char);
+      if (opening) {
+        tagColors.add(Color(SkillTag.tagColor(char)));
+      }
+      parts.add((char, tagColors.last));
+      if (!opening) {
+        tagColors.removeLast();
       }
     }
     if (buffer.isNotEmpty) {
-      parts.add((buffer, tagStack.last.$2));
+      parts.add((buffer, tagColors.last));
+    }
+
+    final spans = <TextSpan>[];
+    for (final (text, color) in parts) {
+      var start = 0;
+      for (final match in references.allMatches(text)) {
+        if (!actionNumbers.contains(int.tryParse(match.group(1)!))) continue;
+        if (start < match.start) {
+          spans.add(
+            TextSpan(
+              text: text.substring(start, match.start),
+              style: TextStyle(color: color),
+            ),
+          );
+        }
+        spans.add(
+          TextSpan(
+            text: match.group(0),
+            style: TextStyle(
+              color: colors.primary,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        );
+        start = match.end;
+      }
+      if (start < text.length) {
+        spans.add(
+          TextSpan(
+            text: text.substring(start),
+            style: TextStyle(color: color),
+          ),
+        );
+      }
     }
 
     return Container(
@@ -83,18 +132,12 @@ class SkillActionText extends StatelessWidget {
         children: [
           Row(
             children: [
-              Container(
-                width: 28,
-                height: 28,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(9),
-                ),
+              Tooltip(
+                message: '${t.skill_action} $actionId',
                 child: Text(
-                  '$index',
+                  '($index)',
                   style: theme.textTheme.labelLarge?.copyWith(
-                    color: colors.onPrimaryContainer,
+                    color: colors.primary,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -114,25 +157,31 @@ class SkillActionText extends StatelessWidget {
                 )
               else
                 const Spacer(),
-              Tooltip(
-                message: 'Action ID: $actionId',
-                child: Icon(
-                  showCoe ? Icons.functions_rounded : Icons.bolt_rounded,
+              if (showCoe)
+                Icon(
+                  Icons.functions_rounded,
                   size: 17,
                   color: colors.onSurfaceVariant,
                 ),
-              ),
             ],
           ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 6),
+          for (final path in conditionPaths)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                t.skill_action_condition(
+                  path.map(t.skill_action_d).join(' → '),
+                ),
+                style: theme.textTheme.labelMedium?.copyWith(
+                  color: colors.primary,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
           SelectableText.rich(
             TextSpan(
-              children: parts.map((e) {
-                return TextSpan(
-                  text: e.$1,
-                  style: TextStyle(color: e.$2),
-                );
-              }).toList(),
+              children: spans,
               style: theme.textTheme.bodyMedium?.copyWith(height: 1.55),
             ),
           ),
@@ -179,13 +228,21 @@ class SingleSkillInfo extends StatelessWidget {
     this.atk,
   });
   List<SkillActionText> getActionDescList(ActionHandler actionHandler) {
+    if (actions.isEmpty) return const [];
     final descriptions = <String>[];
     final showCoeList = <bool>[];
     final tags = <String>[];
+    final actionsById = {for (final action in actions) action.actionId: action};
     for (var i = 0; i < actions.length; i++) {
       final action = actions[i];
       descriptions.add(
-        actionHandler.formatDesc(action, skill, level ?? 0, atk ?? 0),
+        actionHandler.formatDesc(
+          action,
+          skill,
+          level ?? 0,
+          atk ?? 0,
+          actionsById: actionsById,
+        ),
       );
       showCoeList.add(
         [
@@ -196,16 +253,24 @@ class SingleSkillInfo extends StatelessWidget {
         ].contains(action.actionType),
       );
       final type = SkillActionType.getByType(action.actionType);
-      String tag;
-      if (type == SkillActionType.unknown) {
-        tag = actionHandler.tag;
-      } else {
-        tag = type.getName(actionHandler.t);
-      }
-      tags.add(tag.isEmpty ? actionHandler.tag : tag);
+      final tag = actionHandler.tag;
+      tags.add(
+        tag.isNotEmpty && tag != actionHandler.t.unknown
+            ? tag
+            : type.getName(actionHandler.t),
+      );
     }
 
-    hideUnusedCoefficients(descriptions, showCoeList, actionHandler.t);
+    final t = actionHandler.t;
+    final actionNumbers = actions
+        .map((action) => action.actionId % 100)
+        .toSet();
+    final conditionPaths = _conditionPaths(
+      descriptions,
+      actionHandler.getSkillDependMap(),
+      t,
+    );
+    hideUnusedCoefficients(descriptions, showCoeList, t);
 
     return [
       for (var i = 0; i < actions.length; i++)
@@ -217,8 +282,10 @@ class SingleSkillInfo extends StatelessWidget {
               ? actions[i].actionDetail2
               : null,
           showCoe: showCoeList[i],
-          index: i + 1,
+          index: actions[i].actionId % 100,
           unitType: unitType,
+          actionNumbers: actionNumbers,
+          conditionPaths: conditionPaths[actions[i].actionId] ?? const [],
         ),
     ];
   }
@@ -230,9 +297,11 @@ class SingleSkillInfo extends StatelessWidget {
   ) {
     final references = <({int actionIndex, int type, String coefficient})>[];
     final coefficientPattern = RegExp(r'\{.*?\}');
-    final actionPattern = RegExp(
-      '${RegExp.escape(t.skill_action)}\\((\\d+)\\)',
-    );
+    final actionPattern = _actionReferencePattern(t);
+    final actionIndexes = {
+      for (var index = 0; index < actions.length; index++)
+        actions[index].actionId % 100: index,
+    };
 
     for (var index = 0; index < descriptions.length; index++) {
       if (!showCoeList[index]) continue;
@@ -241,10 +310,10 @@ class SingleSkillInfo extends StatelessWidget {
       final value = coefficient.group(0)!;
       references.add((actionIndex: index, type: 0, coefficient: value));
       for (final match in actionPattern.allMatches(descriptions[index])) {
-        final actionIndex = int.tryParse(match.group(1) ?? '');
-        if (actionIndex != null && actionIndex > 0) {
+        final actionIndex = actionIndexes[int.tryParse(match.group(1)!)];
+        if (actionIndex != null) {
           references.add((
-            actionIndex: actionIndex - 1,
+            actionIndex: actionIndex,
             type: 1,
             coefficient: value,
           ));
@@ -279,6 +348,109 @@ class SingleSkillInfo extends StatelessWidget {
     }
   }
 
+  Map<int, List<List<int>>> _conditionPaths(
+    List<String> descriptions,
+    Map<int, int> dependencies,
+    AppLocalizations t,
+  ) {
+    final branchSources = <int, Set<int>>{};
+    final actionIds = actions.map((action) => action.actionId).toSet();
+    final idsByNumber = <int, List<int>>{};
+    for (final id in actionIds) {
+      idsByNumber.putIfAbsent(id % 100, () => []).add(id);
+    }
+
+    final triggers = <int>{};
+    for (var i = 0; i < actions.length; i++) {
+      final action = actions[i];
+      final description = descriptions[i];
+      final type = SkillActionType.getByType(action.actionType);
+      if (type == SkillActionType.trigger &&
+          description != t.unknown &&
+          description != t.skill_action_condition(t.unknown)) {
+        triggers.add(action.actionId);
+      }
+
+      final targets = switch (type) {
+        SkillActionType.ifStatus ||
+        SkillActionType.ifSpStatus ||
+        SkillActionType.ifHasField ||
+        SkillActionType.loop => [action.actionDetail2, action.actionDetail3],
+        SkillActionType.loopTrigger when action.actionDetail1 == 14 => [
+          action.actionDetail2,
+          action.actionDetail3,
+        ],
+        SkillActionType.loopTrigger when action.actionDetail1 == 2 => [
+          action.actionDetail2,
+        ],
+        SkillActionType.triggerV2 => [action.actionDetail2],
+        _ => const <int>[],
+      };
+      for (final reference in targets) {
+        if (reference <= 0 ||
+            !description.contains(t.skill_action_d(reference % 100))) {
+          continue;
+        }
+        final matches = idsByNumber[reference];
+        final target = actionIds.contains(reference)
+            ? reference
+            : matches?.length == 1
+            ? matches!.single
+            : null;
+        if (target != null && target != action.actionId) {
+          branchSources.putIfAbsent(target, () => {}).add(action.actionId);
+        }
+      }
+    }
+
+    final firstAction = actions.first;
+    if (triggers.contains(firstAction.actionId) &&
+        firstAction.actionDetail1 == 14) {
+      for (final action in actions.skip(1)) {
+        if (action.targetAssignment == 1 &&
+            (dependencies[action.actionId] ?? 0) == 0) {
+          branchSources
+              .putIfAbsent(action.actionId, () => {})
+              .add(firstAction.actionId);
+        }
+      }
+    }
+
+    List<List<int>> findPaths(int id, Set<int> visited) {
+      if (!visited.add(id)) return const [];
+      final paths = <List<int>>[];
+      final dependency = dependencies[id];
+      final sources = {...?branchSources[id]};
+      if (triggers.contains(dependency)) sources.add(dependency!);
+      for (final source in sources) {
+        if (visited.contains(source)) continue;
+        final upstream = findPaths(source, visited);
+        if (upstream.isEmpty) {
+          paths.add([source]);
+        } else {
+          paths.addAll(upstream.map((path) => [...path, source]));
+        }
+      }
+      if (sources.isEmpty &&
+          dependency != null &&
+          actionIds.contains(dependency)) {
+        paths.addAll(
+          findPaths(dependency, visited).map((path) => [...path, dependency]),
+        );
+      }
+      visited.remove(id);
+      return paths;
+    }
+
+    return {
+      for (final id in actionIds)
+        id: [
+          for (final path in findPaths(id, {}))
+            [...path.map((source) => source % 100), id % 100],
+        ],
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -295,11 +467,6 @@ class SingleSkillInfo extends StatelessWidget {
       skillMeta.add(t.skill_level(level!));
     }
     final skillAction = getActionDescList(skillActionHandler);
-    final tags = skillAction
-        .map((e) => e.tag)
-        .where((tag) => tag.isNotEmpty)
-        .toSet()
-        .toList();
     return BaseCard(
       margin: const EdgeInsets.fromLTRB(12, 8, 12, 8),
       padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
@@ -369,28 +536,6 @@ class SingleSkillInfo extends StatelessWidget {
             ),
             const SizedBox(height: 12),
           ],
-
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: tags
-                .map(
-                  (e) => BaseTag(
-                    backgroundColor: colors.primaryContainer,
-                    borderRadius: BorderRadius.circular(9),
-                    child: Text(
-                      e,
-                      style: textTheme.labelMedium?.copyWith(
-                        color: colors.onPrimaryContainer,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                )
-                .toList(),
-          ),
-
-          const SizedBox(height: 10),
 
           ...skillAction,
         ],
