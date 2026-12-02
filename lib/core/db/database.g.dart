@@ -13047,7 +13047,7 @@ class $SpSkillLabelDataTable extends SpSkillLabelData
   String get aliasedName => _alias ?? actualTableName;
   @override
   String get actualTableName => $name;
-  static const String $name = 'sp_skill_label';
+  static const String $name = 'spskill_label_data';
   @override
   VerificationContext validateIntegrity(
     Insertable<SpSkillLabelDataData> instance, {

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.4.1
+
+- 适配 cialloworld 数据库的 `spskill_label_data` 表，恢复新版数据库的 SP 技能标签读取。
+
 ## 1.4.0
 
 - 对照驴笔记 v3.0.9（2026-11-21）补充异常状态强制命中、追击、连结爆发和技能增伤，以及护盾、减益、属性和剩余时间的条件分支。修正持续时间、伤害上限和 TP 降低的数值显示。 [技能更新记录](https://github.com/chilbi/KasumiNotes/releases/tag/v3.0.9)

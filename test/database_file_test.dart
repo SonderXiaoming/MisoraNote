@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:misora_note/core/db/database.dart';
 import 'package:misora_note/core/db/database_file.dart';
 import 'package:sqlite3/sqlite3.dart';
 
@@ -33,6 +34,32 @@ void main() {
       db.dispose();
     }
   }
+
+  test('reads SP skill labels from the source table', () async {
+    final file = File('${directory.path}/labels.db');
+    final sqlite = sqlite3.open(file.path);
+    try {
+      sqlite.execute(
+        'CREATE TABLE spskill_label_data (unit_id INTEGER PRIMARY KEY, '
+        'normal_label_text TEXT, sp_label_text TEXT)',
+      );
+      sqlite.execute(
+        "INSERT INTO spskill_label_data VALUES (100101, 'normal', 'SP')",
+      );
+    } finally {
+      sqlite.dispose();
+    }
+
+    final db = AppDb(file.path);
+    try {
+      final label = await db.getSpSkillLabel(100101);
+      expect(label?.normalLabelText, 'normal');
+      expect(label?.spLabelText, 'SP');
+      expect(await db.getSpSkillLabel(100201), isNull);
+    } finally {
+      await db.close();
+    }
+  });
 
   test('Brotli output remains exact across reused 16 KiB buffers', () async {
     // Python brotli.compress(bytes(i % 251 for i in range(100000))).

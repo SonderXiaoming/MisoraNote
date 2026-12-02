@@ -368,7 +368,7 @@ class UnitAttackPattern extends Table {
 
 class SpSkillLabelData extends Table {
   @override
-  String get tableName => "sp_skill_label";
+  String get tableName => "spskill_label_data";
   @override
   Set<Column> get primaryKey => {unitId};
 

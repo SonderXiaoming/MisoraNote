@@ -1114,9 +1114,14 @@ class AppDb extends _$AppDb {
     return query.get();
   }
 
-  Future<SpSkillLabelDataData?> getSpSkillLabel(int unitId) => (select(
-    spSkillLabelData,
-  )..where((table) => table.unitId.equals(unitId))).getSingleOrNull();
+  Future<SpSkillLabelDataData?> getSpSkillLabel(int unitId) async {
+    if (!(await _databaseTables()).contains(spSkillLabelData.tableName)) {
+      return null;
+    }
+    return (select(spSkillLabelData)
+          ..where((table) => table.unitId.equals(unitId)))
+        .getSingleOrNull();
+  }
 
   Future<UnitSkillDataRFData?> getRfSkillId(int skillId) async {
     final query = select(unitSkillDataRF)
